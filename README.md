@@ -129,3 +129,58 @@ Docker Compose will automatically:
 - **Projects CRUD**: Add or delete projects under the Projects tab in Admin, and confirm matching portfolio updates.
 - **Rich Documents rendering**: Navigate to the `Docs` page on `http://localhost:3000` and review the rendered mathematical notation and comparison matrices.
 - **Contact Submissions**: Submit an inquiry on the Contact form. Verify that the message instantly arrives in the Admin's "User Messages" tab.
+
+---
+
+## 🌐 Production Deployment Guide
+
+Since this is a monorepo containing three distinct layers, you should deploy them as separate projects on their respective hosting platforms.
+
+### 1. Backend API Deployment (`cms-backend`)
+
+#### Option A: Deploy on Render or Railway (Recommended for SQLite)
+*Render and Railway support persistent volumes, which keeps your SQLite database intact without code changes.*
+1. Create a new service on **Render.com** (Web Service) or **Railway.app**.
+2. Connect your GitHub repository.
+3. Configure the following:
+   - **Root Directory**: `cms-backend`
+   - **Build Command**: `npm install && npx prisma db push && node seed.js`
+   - **Start Command**: `npm start`
+   - **Environment Variables**:
+     - `PORT`: `5000`
+     - `JWT_SECRET`: (Generate a secure random string)
+     - `DATABASE_URL`: `file:./prisma/dev.db`
+4. Set up a **Persistent Disk/Volume** mounted to `/app/prisma` (size: 1GB is more than enough) to make sure database changes survive restarts.
+
+#### Option B: Deploy on Vercel (Requires Postgres)
+*If you prefer to host the backend on Vercel Serverless, you must switch to a hosted PostgreSQL instance (e.g. Neon.tech).*
+1. Edit `cms-backend/prisma/schema.prisma` to set `provider = "postgresql"`.
+2. Connect your repository to Vercel and import the project.
+3. Set the **Root Directory** to `cms-backend`.
+4. Add the following **Environment Variables**:
+   - `DATABASE_URL`: (Your Postgres connection string)
+   - `JWT_SECRET`: (Generate a secure random string)
+5. Vercel will automatically read `vercel.json` and deploy it as a Serverless function.
+
+---
+
+### 2. CMS Admin Panel Deployment (`cms-admin`)
+
+1. Connect your repository to **Vercel** and import it.
+2. Select **Next.js** as the framework preset.
+3. Configure the **Root Directory** to `cms-admin`.
+4. Add the following **Environment Variable**:
+   - `NEXT_PUBLIC_API_URL`: `https://your-backend-service-url.com/api` (Point to your deployed backend API url).
+5. Click **Deploy**.
+
+---
+
+### 3. Portfolio Frontend Deployment (`portfolio-main`)
+
+1. Connect your repository to **Vercel** and import it.
+2. Select **Create React App** as the framework preset.
+3. Configure the **Root Directory** to `portfolio-main`.
+4. Add the following **Environment Variable**:
+   - `REACT_APP_API_URL`: `https://your-backend-service-url.com/api` (Point to your deployed backend API url).
+5. Click **Deploy**.
+
