@@ -1,0 +1,49 @@
+# Ignore unrelated local projects
+/New folder/
+/Vagabond/
+/badminton-booking/
+/bellcorp-expense-tracker/
+/clothing-ecommerce-mern/
+/ecommerce/
+/expense sheet/
+/expense_tracker_backup/
+/hrms-full-stack/
+/invetory-app/
+/prime-trade-assignment/
+/tradingBot/
+/travell-trip/
+/twitter/
+/user/
+
+# Node & package dependency directories
+**/node_modules/
+node_modules/
+
+# Next.js build output
+**/.next/
+.next/
+
+# React static builds / output folders
+**/build/
+build/
+**/dist/
+dist/
+
+# Local databases and locks
+*.db-journal
+*.log
+
+# Sensitive environment variable files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+**/.env
+**/.env.local
+
+# Editor and system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
