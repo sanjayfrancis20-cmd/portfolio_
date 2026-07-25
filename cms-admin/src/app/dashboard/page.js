@@ -1,171 +1,266 @@
 'use client';
 
-import { useSelector } from 'react-redux';
-import Link from 'next/link';
-import { 
-  FolderGit, 
-  FileText, 
-  MessageSquare, 
-  User, 
-  Mail, 
-  ArrowRight,
-  TrendingUp,
-  Inbox
-} from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { updateHomeContent, updateContactInfo } from '../../store/cmsSlice';
+import { Save, User, ShieldCheck, Mail, Phone, MapPin, Globe } from 'lucide-react';
 
-export default function OverviewPage() {
-  const { home, projects, skills, education, messages, richDocuments } = useSelector((state) => state.cms);
+export default function HomeConfigPage() {
+  const dispatch = useDispatch();
+  const { home, contact } = useSelector((state) => state.cms);
 
-  const stats = [
-    {
-      name: 'Total Projects',
-      value: projects.length,
-      icon: FolderGit,
-      color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
-      description: 'Works displayed on portfolio grid'
-    },
-    {
-      name: 'CV Experience Items',
-      value: education.length + skills.length,
-      icon: FileText,
-      color: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
-      description: 'Timeline milestones & core skills'
-    },
-    {
-      name: 'Rich Documents',
-      value: richDocuments.length,
-      icon: TrendingUp,
-      color: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
-      description: 'Markdown documentation pages'
-    },
-    {
-      name: 'Feedback Messages',
-      value: messages.length,
-      icon: MessageSquare,
-      color: 'text-sky-400 bg-sky-500/10 border-sky-500/20',
-      description: `${messages.filter(m => !m.isRead).length} unread submissions received`
+  // Form State - Home content
+  const [name, setName] = useState('');
+  const [role, setRole] = useState('');
+  const [description, setDescription] = useState('');
+  const [profileImageUrl, setProfileImageUrl] = useState('');
+  const [resumePdfUrl, setResumePdfUrl] = useState('');
+
+  // Form State - Contact info
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
+
+  const [savingHome, setSavingHome] = useState(false);
+  const [savingContact, setSavingContact] = useState(false);
+  const [message, setMessage] = useState({ text: '', type: '' });
+
+  // Sync state with store data on fetch completion
+  useEffect(() => {
+    if (home) {
+      setName(home.name || '');
+      setRole(home.role || '');
+      setDescription(home.description || '');
+      setProfileImageUrl(home.profileImageUrl || '');
+      setResumePdfUrl(home.resumePdfUrl || '');
     }
-  ];
+    if (contact) {
+      setPhone(contact.phone || '');
+      setEmail(contact.email || '');
+      setAddress(contact.address || '');
+    }
+  }, [home, contact]);
 
-  const unreadMessages = messages.filter(m => !m.isRead).slice(0, 3);
+  const showFeedback = (text, type) => {
+    setMessage({ text, type });
+    setTimeout(() => setMessage({ text: '', type: '' }), 4000);
+  };
+
+  const handleHomeSubmit = async (e) => {
+    e.preventDefault();
+    setSavingHome(true);
+    try {
+      const action = await dispatch(updateHomeContent({
+        name, role, description, profileImageUrl, resumePdfUrl
+      }));
+      if (updateHomeContent.fulfilled.match(action)) {
+        showFeedback('Home layout settings saved successfully.', 'success');
+      } else {
+        showFeedback(action.payload || 'Failed to update Home layout.', 'error');
+      }
+    } catch {
+      showFeedback('Network failure.', 'error');
+    } finally {
+      setSavingHome(false);
+    }
+  };
+
+  const handleContactSubmit = async (e) => {
+    e.preventDefault();
+    setSavingContact(true);
+    try {
+      const action = await dispatch(updateContactInfo({
+        phone, email, address
+      }));
+      if (updateContactInfo.fulfilled.match(action)) {
+        showFeedback('Contact coordinates saved successfully.', 'success');
+      } else {
+        showFeedback(action.payload || 'Failed to update contact info.', 'error');
+      }
+    } catch {
+      showFeedback('Network failure.', 'error');
+    } finally {
+      setSavingContact(false);
+    }
+  };
 
   return (
     <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Admin <span className="text-primary">Dashboard</span></h1>
-        <p className="text-muted mt-2 text-sm">Welcome back. Manage your digital developer portal and review incoming inquiries.</p>
+      {/* Page Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight">Main & Contact <span className="text-primary">Config</span></h1>
+          <p className="text-muted mt-2 text-sm">Update home page developer greetings, banners, and coordinate directories.</p>
+        </div>
       </div>
 
-      {/* Grid Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <div key={stat.name} className="glass-panel p-6 border border-border flex flex-col justify-between hover-scale">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold text-muted">{stat.name}</p>
-                <div className={`p-2 rounded-lg border ${stat.color}`}>
-                  <Icon className="h-5 w-5" />
-                </div>
-              </div>
-              <div className="mt-4">
-                <h3 className="text-3xl font-bold text-white">{stat.value}</h3>
-                <p className="text-xs text-muted/80 mt-1">{stat.description}</p>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {/* Floating feedback alert */}
+      {message.text && (
+        <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-6 py-4 rounded-xl shadow-2xl border text-sm transition-all duration-300 animate-slide-in ${
+          message.type === 'success' 
+            ? 'bg-emerald-950/90 border-emerald-500/30 text-emerald-200' 
+            : 'bg-red-950/90 border-red-500/30 text-red-200'
+        }`}>
+          <ShieldCheck className={`h-5 w-5 ${message.type === 'success' ? 'text-emerald-400' : 'text-red-400'}`} />
+          <p className="font-semibold">{message.text}</p>
+        </div>
+      )}
 
-      {/* Main Details Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Developer Bio Preview */}
-        <div className="glass-panel p-6 lg:col-span-2 border border-border space-y-6">
-          <div className="flex items-center justify-between border-b border-border pb-4">
-            <h2 className="text-lg font-bold flex items-center gap-2">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Banner configurations */}
+        <form onSubmit={handleHomeSubmit} className="glass-panel p-6 border border-border flex flex-col justify-between space-y-6">
+          <div>
+            <h2 className="text-lg font-bold flex items-center gap-2 border-b border-border pb-3 mb-5">
               <User className="h-5 w-5 text-primary" />
-              <span>Bio Profile Status</span>
+              <span>Landing Bio Settings</span>
             </h2>
-            <Link 
-              href="/dashboard/home" 
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted uppercase">Full Name</label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-4 py-2.5 glass-input text-sm"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted uppercase">Developer Role</label>
+                <input
+                  type="text"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  className="w-full px-4 py-2.5 glass-input text-sm"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted uppercase">Introduction Bio</label>
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows="4"
+                  className="w-full px-4 py-2.5 glass-input text-sm resize-none"
+                  required
+                ></textarea>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted uppercase">Profile Image Link</label>
+                <input
+                  type="url"
+                  value={profileImageUrl}
+                  onChange={(e) => setProfileImageUrl(e.target.value)}
+                  className="w-full px-4 py-2.5 glass-input text-sm"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted uppercase">CV PDF Asset Link</label>
+                <input
+                  type="text"
+                  value={resumePdfUrl}
+                  onChange={(e) => setResumePdfUrl(e.target.value)}
+                  className="w-full px-4 py-2.5 glass-input text-sm"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-border mt-6">
+            <button
+              type="submit"
+              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-background font-bold rounded-lg text-sm border-2 border-primary hover:bg-transparent hover:text-primary transition-all duration-150 shadow-[0_4px_10px_rgba(124,240,61,0.25)] cursor-pointer disabled:opacity-50"
+              disabled={savingHome}
             >
-              <span>Edit Info</span>
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-            <div className="h-24 w-24 shrink-0 rounded-full border-2 border-primary/40 overflow-hidden bg-background/50">
-              {home.profileImageUrl ? (
-                <img src={home.profileImageUrl} alt="Sanjay Profile" className="h-full w-full object-cover" />
+              {savingHome ? (
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-background border-t-transparent"></div>
               ) : (
-                <div className="h-full w-full flex items-center justify-center bg-border text-muted">No Image</div>
+                <>
+                  <Save className="h-4 w-4" />
+                  <span>Save Bio Config</span>
+                </>
               )}
-            </div>
-
-            <div className="space-y-3 text-center sm:text-left">
-              <h3 className="text-xl font-bold text-white">{home.name || 'Sanjay Francis'}</h3>
-              <p className="text-xs inline-block px-2.5 py-1 rounded bg-primary/10 border border-primary/20 text-primary font-bold tracking-wider uppercase">
-                {home.role || 'Developer'}
-              </p>
-              <p className="text-sm text-muted leading-relaxed max-w-xl">
-                {home.description || 'No Bio summary provided yet.'}
-              </p>
-            </div>
+            </button>
           </div>
-        </div>
+        </form>
 
-        {/* Recent Inquiries Quick view */}
-        <div className="glass-panel p-6 border border-border flex flex-col justify-between">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <h2 className="text-lg font-bold flex items-center gap-2">
-                <Inbox className="h-5 w-5 text-primary" />
-                <span>Recent Messages</span>
-              </h2>
-              <Link 
-                href="/dashboard/messages" 
-                className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
-              >
-                <span>All Messages</span>
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
+        {/* Contact configurations */}
+        <form onSubmit={handleContactSubmit} className="glass-panel p-6 border border-border flex flex-col justify-between space-y-6">
+          <div>
+            <h2 className="text-lg font-bold flex items-center gap-2 border-b border-border pb-3 mb-5">
+              <Globe className="h-5 w-5 text-primary" />
+              <span>Contact Coordinates</span>
+            </h2>
 
-            {unreadMessages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center text-muted gap-2">
-                <Mail className="h-8 w-8 text-border" />
-                <p className="text-xs font-semibold">Inbox is clear!</p>
-                <p className="text-[10px] text-muted/60">No unread client messages.</p>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted uppercase flex items-center gap-1.5">
+                  <Phone className="h-3.5 w-3.5 text-primary" />
+                  <span>Telephone Number</span>
+                </label>
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full px-4 py-2.5 glass-input text-sm"
+                  required
+                />
               </div>
-            ) : (
-              <div className="space-y-3">
-                {unreadMessages.map((msg) => (
-                  <div key={msg.id} className="p-3 rounded-lg bg-background/50 border border-border/60 hover:border-primary/20 transition-all">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-white truncate max-w-[120px]">{msg.name}</span>
-                      <span className="text-[10px] text-muted">{new Date(msg.createdAt).toLocaleDateString()}</span>
-                    </div>
-                    <p className="text-xs text-primary font-semibold truncate mt-1">{msg.subject}</p>
-                    <p className="text-[11px] text-muted truncate mt-0.5">{msg.message}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
 
-          <div className="pt-4 border-t border-border mt-4">
-            <div className="flex justify-between items-center text-xs text-muted bg-background/40 p-2.5 rounded-lg border border-border">
-              <span>Public API Server Status</span>
-              <span className="flex items-center gap-1 text-primary font-bold">
-                <span className="h-2 w-2 rounded-full bg-primary animate-ping"></span>
-                <span>Active</span>
-              </span>
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted uppercase flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5 text-primary" />
+                  <span>Email Address</span>
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-2.5 glass-input text-sm"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-muted uppercase flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-primary" />
+                  <span>Mailing Address</span>
+                </label>
+                <textarea
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  rows="4"
+                  className="w-full px-4 py-2.5 glass-input text-sm resize-none"
+                  required
+                ></textarea>
+              </div>
             </div>
           </div>
-        </div>
+
+          <div className="pt-4 border-t border-border mt-6">
+            <button
+              type="submit"
+              className="flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-background font-bold rounded-lg text-sm border-2 border-primary hover:bg-transparent hover:text-primary transition-all duration-150 shadow-[0_4px_10px_rgba(124,240,61,0.25)] cursor-pointer disabled:opacity-50"
+              disabled={savingContact}
+            >
+              {savingContact ? (
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-background border-t-transparent"></div>
+              ) : (
+                <>
+                  <Save className="h-4 w-4" />
+                  <span>Save Contact Details</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

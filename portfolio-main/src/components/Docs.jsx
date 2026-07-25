@@ -22,7 +22,7 @@ function compileContent(content) {
 
   // 2. Extract inline equations $equation$
   const inlineMatches = [];
-  tempContent = tempContent.replace(/\$([^\$\n]+?)\$/g, (match, eq) => {
+  tempContent = tempContent.replace(/\$([^$\n]+?)\$/g, (match, eq) => {
     try {
       const rendered = katex.renderToString(eq.trim(), { displayMode: false, throwOnError: false });
       inlineMatches.push(rendered);
