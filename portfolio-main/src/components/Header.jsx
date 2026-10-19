@@ -29,7 +29,6 @@ export default function Header(){
           <NavLink exact to="/" className="nav-link" activeClassName="active" onClick={closeMenu}>Home</NavLink>
           <NavLink to="/resume" className="nav-link" activeClassName="active" onClick={closeMenu}>Resume</NavLink>
           <NavLink to="/projects" className="nav-link" activeClassName="active" onClick={closeMenu}>Projects</NavLink>
-          <NavLink to="/docs" className="nav-link" activeClassName="active" onClick={closeMenu}>Docs</NavLink>
           <NavLink to="/contact" className="nav-link" activeClassName="active" onClick={closeMenu}>Contact</NavLink>
         </nav>
       </div>

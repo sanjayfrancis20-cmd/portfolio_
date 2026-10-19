@@ -99,11 +99,11 @@ nav a:hover {
 .section {
   background-color: #12141c;
   width: 100%;
-  padding: 60px 0;
+  padding: 40px 0;
   min-height: calc(100vh - 72px);
   box-sizing: border-box;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
 }
 .bg-container {
   background: #181c26;
@@ -172,6 +172,7 @@ nav a:hover {
 }
 .btn {
   display: inline-block;
+  box-sizing: border-box;
   padding: 12px 28px;
   background: #7cf03d;
   border: 2px solid #7cf03d;
@@ -595,27 +596,60 @@ nav a:hover {
     width: 30px;
   }
   
-  /* Resume Tabs Scrollable row on mobile */
+  /* Resume Tabs 2x2 Grid on mobile */
   .resume-tabs-container {
-    flex-direction: row;
-    overflow-x: auto;
-    white-space: nowrap;
-    padding-bottom: 8px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .resume-tabs-container::-webkit-scrollbar {
-    height: 4px;
-  }
-  .resume-tabs-container::-webkit-scrollbar-thumb {
-    background: rgba(124, 240, 61, 0.4);
-    border-radius: 2px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+    padding-bottom: 0;
   }
   .resume-box .resume-btn {
-    width: auto;
+    width: 100%;
     margin-bottom: 0;
-    min-width: 120px;
-    flex: 0 0 auto;
+    min-width: unset;
+    padding: 12px 10px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
+  }
+
+  /* Portfolio mobile enhancements */
+  .section {
+    padding: 24px 0 40px;
+  }
+  .portfolio-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .portfolio-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .filter-btn {
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+  .project-body {
+    padding: 16px;
+  }
+  .project-title {
+    font-size: 19px;
+  }
+  .project-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .link-btn {
+    text-align: center;
+    padding: 10px 14px;
+    font-size: 14px;
   }
 }
 

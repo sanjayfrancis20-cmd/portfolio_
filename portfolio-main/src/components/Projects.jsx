@@ -3,6 +3,33 @@ import { API_URL } from '../config';
 
 const DEFAULT_PROJECTS = [
   {
+    title: 'Vendra E-Commerce & Admin',
+    meta: 'Next.js 16, MongoDB, Stripe Test Mode, Tailwind CSS',
+    tags: ['Next.js', 'MongoDB', 'Stripe', 'Full-Stack'],
+    category: 'react node fullstack',
+    thumb: '/vendra-thumb.jpg',
+    live: 'https://vendradun.vercel.app',
+    code: 'https://github.com/sanjayfrancis20-cmd/vendra.git'
+  },
+  {
+    title: 'ElevateCV AI Resume Builder',
+    meta: 'React, Vite, AI Resume Builder, ATS Optimizer, Tailwind CSS',
+    tags: ['React', 'Vite', 'AI', 'ATS Optimizer'],
+    category: 'react fullstack ui',
+    thumb: '/elevate-cv-thumb.jpg',
+    live: 'https://elivate-cv.vercel.app',
+    code: 'https://github.com/sanjayfrancis20-cmd/elivate_cv.git'
+  },
+  {
+    title: 'Zoho Employee Portal',
+    meta: 'Next.js, React, Zoho One API, RBAC, Tailwind CSS',
+    tags: ['Next.js', 'Zoho API', 'RBAC', 'Full-Stack'],
+    category: 'react node fullstack',
+    thumb: '/zoho-thumb.png',
+    live: 'https://zoho-alpha.vercel.app/',
+    code: 'https://github.com/sanjayfrancis20-cmd/zoho.git'
+  },
+  {
     title: 'User Directory',
     meta: 'React, Vite, Recharts, Tailwind CSS',
     tags: ['React', 'Vite', 'Dashboard'],

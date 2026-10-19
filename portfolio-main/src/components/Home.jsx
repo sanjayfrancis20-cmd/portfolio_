@@ -59,7 +59,7 @@ export default function Home(){
           <h2 className="para">I'm a <span className="heading">{bio.role}</span></h2>
           <p className="para">{bio.description}</p>
           <div className="btn-sci">
-            <a href={bio.resumePdfUrl} className="btn" download={`${bio.name.replace(/\s+/g, '_')}_Resume.pdf`}>Download CV</a>
+            <a href={bio.resumePdfUrl || '/resume.pdf'} className="btn" download="resume.pdf" target="_blank" rel="noopener noreferrer">Download CV</a>
           </div>
         </div>
       </div>
